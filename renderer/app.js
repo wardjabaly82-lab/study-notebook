@@ -718,10 +718,10 @@
   function renderFormulas(sheet, c, secs) {
     const items = formulaItems(c, secs);
     sheet.setAttribute('dir', dirOf(c));
-    sheet.innerHTML = `<div class="fs-top" dir="${UIDIR}"><div><h2>${t('Formula sheet')}</h2><p class="small">${t('Definitions, claims and formulas from your notes, on as few pages as possible.')}</p></div>
+    sheet.innerHTML = `<div class="fs-top" dir="${UIDIR}"><div><h2>${t('Formula sheet')}</h2><p class="small">${t('Only the formulas from your notes, on as few pages as possible.')}</p></div>
         <div class="row">${WEB ? '' : `<button class="btn primary" type="button" data-act="print-formulas">${t('Print / PDF')}</button>`}<button class="btn ghost" type="button" data-act="back-notes">${t('← Back to notes')}</button></div></div>
       ${items.length ? `<div class="fsheet">${items.map(x => `<div class="fs-item d${Math.min(x.depth, 2)}"><div class="fs-title" dir="auto">${esc(x.title)}</div>${x.md ? `<div class="note fs-note" data-fs="${esc(x.id)}"></div>` : ''}</div>`).join('')}</div>`
-        : `<div class="empty"><p>${t('No definitions or formulas found yet. They appear here as your notes grow.')}</p></div>`}`;
+        : `<div class="empty"><p>${t('No formulas found yet. They appear here as your notes grow.')}</p></div>`}`;
     const byId = Object.fromEntries(items.map(x => [x.id, x]));
     sheet.querySelectorAll('[data-fs]').forEach(el => { el.innerHTML = mdToHtml(byId[el.dataset.fs].md); decorate(el); });
     typeset(sheet);

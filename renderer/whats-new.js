@@ -2,6 +2,9 @@
    Settings → What's new), and used for the release notes on GitHub.
    Add an entry for every new version: plain words, what the student will notice. */
 window.SNWhatsNew = [
+  { v: '1.22.2', date: '2026-12-11',
+    en: ['The formula sheet now shows only the formulas. Definitions, claims, examples and summaries are left out, so the sheet is short enough to revise from. Headings stay where they have formulas under them.'],
+    he: ['דף הנוסחאות מציג עכשיו רק נוסחאות. הגדרות, טענות, דוגמאות וסיכומים לא מופיעים בו, כך שאפשר ללמוד ממנו בקלות. הכותרות נשארות רק במקומות שיש מתחתיהן נוסחאות.'] },
   { v: '1.22.1', date: '2026-11-02',
     en: ['Fixed: in Search all courses, one press of Escape now closes the window, even after you typed something. Before, the first press only cleared the text.'],
     he: ['תוקן: בחיפוש בכל הקורסים, לחיצה אחת על Escape סוגרת עכשיו את החלון, גם אחרי שהקלדתם משהו. קודם הלחיצה הראשונה רק מחקה את הטקסט.'] },

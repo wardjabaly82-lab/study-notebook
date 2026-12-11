@@ -201,30 +201,26 @@
     return picked;
   }
 
-  // A compact revision sheet: per section, its definitions, claims, summary tables and display formulas.
+  // A formula-only revision sheet: just the formulas, nothing else (no definitions, claims, prose or summaries).
+  // Kept: display formulas ($$…$$), and tables the author labeled as formulas. Headings stay only where they have formulas under them.
   // sections must be in reading order: [{ id, title, depth, content }]. Returns [{ id, title, depth, md }].
   function formulaSheet(sections, lang) {
-    const he = lang === 'he';
+    void lang;
     const out = [];
     for (const s of sections) {
       const md = tidy(s.content); if (!md) { out.push({ id: s.id, title: s.title, depth: s.depth, md: '' }); continue; }
       const parts = [];
       for (const b of blocks(md)) {
-        if (!b.text) continue;
-        if (LABEL.definition.test(b.label)) parts.push(`**${b.label}.** ${b.text}`);
-        else if (LABEL.claim.test(b.label) && b.text.length < 600) parts.push(`**${b.label}.** ${b.text}`);
-        else if (/^(סיכום|summary|נוסחאות|formulas)/i.test(b.label) && /\n\|/.test('\n' + b.text)) parts.push(`**${b.label}**\n\n${b.text}`);
+        if (b.text && /^(נוסחאות|formulas)/i.test(b.label) && /\n\|/.test('\n' + b.text)) parts.push(`**${b.label}**\n\n${b.text}`);
       }
-      // Display formulas not already inside a kept block, with the line that introduces them.
       const kept = parts.join('\n');
-      const rx = /(^|\n)([^\n]{0,200})\n?(\$\$[\s\S]{3,1200}?\$\$)/g; let m;
+      const rx = /\$\$[\s\S]{3,1200}?\$\$/g; let m;
+      const seen = new Set();
       while ((m = rx.exec(md))) {
-        if (kept.includes(m[3])) continue;
-        // Only the last sentence of the line before, without example/label prefixes.
-        const { out: masked, back } = mask(m[2].replace(/^\s*([-*]|\d+\.)\s+/, '').replace(/\*\*[^*]{1,60}\*\*\s*[.:]?\s*/g, '').trim());
-        const last = (masked.split(/(?<=[.!?])\s+/).pop() || '').trim();
-        const ctx = back(last);
-        parts.push((ctx && ctx.length <= 160 && !ctx.startsWith('$$') ? ctx + '\n' : '') + m[3]);
+        const f = m[0].trim();
+        if (kept.includes(f) || seen.has(f)) continue;
+        seen.add(f);
+        parts.push(f);
       }
       out.push({ id: s.id, title: s.title, depth: s.depth, md: parts.join('\n\n') });
     }
@@ -234,7 +230,6 @@
       if (out[i].md) keep[i] = true;
       if (keep[i]) for (let j = i - 1; j >= 0; j--) if (out[j].depth < out[i].depth) { keep[j] = true; if (out[j].depth === 0) break; }
     }
-    void he;
     return out.filter((x, i) => keep[i]);
   }
 
